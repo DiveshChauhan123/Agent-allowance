@@ -3,9 +3,12 @@ node_modules/
 .next/
 dist/
 build/
+next-env.d.ts
+*.tsbuildinfo
 
 # Rust / Soroban
 target/
+test_snapshots/
 **/*.rs.bk
 
 # Environment & secrets
