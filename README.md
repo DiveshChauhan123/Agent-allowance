@@ -1,0 +1,92 @@
+# AgentAllowance
+
+**On-chain spending-policy layer that lets humans safely delegate a USDC budget to AI agents on Stellar Soroban.**
+
+Built for **Stellar Hacks: Full Orbit** (DoraHacks).
+
+---
+
+## What It Does & Who It Is For
+
+AI agents increasingly need to pay for APIs, data feeds, and compute (e.g., via HTTP `402 Payment Required` / x402). Giving an agent direct access to a hot wallet exposes the user's entire balance to prompt injection, runaway loops, or buggy code.
+
+**AgentAllowance** solves this with a Soroban smart contract (`agent_allowance`) that enforces hard on-chain guardrails:
+- **For Humans / Treasury Owners**: Deposit Testnet USDC into a policy-scoped contract balance, set a **per-tx cap**, **daily cap** (with automatic UTC 24h reset), **expiry timestamp**, and **payee allowlist**, and click **Revoke** at any time to immediately freeze the agent and refund remaining USDC.
+- **For AI Agent Builders**: Give your agent its own keypair that can only call `pay(agent, payee, amount)` within the owner's on-chain policy—no full wallet custody required.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  H["Human Owner (Freighter / Keypair)"] -->|"create_policy / deposit / update_policy / revoke"| C["Soroban Contract: agent_allowance (Testnet)"]
+  A["AI Agent (TypeScript)"] -->|"1. GET /api/market-signal or /api/deep-audit"| S["Local x402-Style Paywalled API"]
+  S -->|"2. HTTP 402 Payment Required (payee, amount, asset)"| A
+  A -->|"3. pay(agent, payee, amount)"| C
+  C -->|"4a. Rules pass -> token::Client::transfer + PaymentExecuted event"| P["Payee Address"]
+  C -->|"4b. Rule fails -> Err(AllowanceError) atomic revert"| A
+  A -->|"5. Retry with X-Payment-Tx: <txHash>"| S
+  S -->|"6. Verify tx on Soroban RPC -> 200 OK"| A
+  W["Next.js Dashboard"] -->|"Read policy & getEvents + send owner tx"| C
+```
+
+---
+
+## Deployed Stellar Testnet Artifacts
+
+| Artifact | Value |
+| :--- | :--- |
+| **`agent_allowance` Contract ID** | `CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P` |
+| **Testnet USDC SAC ID** | `CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM` |
+| **USDC SAC Deploy Tx** | `cf4f890067b87c581811408a1477315b3a4b7020a93ae3a8c079cda69f4e8ef2` |
+| **WASM Upload Tx** | `5c134291f99b09081524b386d6dd575d5bf1c0129b4da98556d58d0923843184` |
+| **Contract Deploy Tx** | `89c7904f4e91f4814e541843294eec03e24d7570d2f7121a0c354e367afca86c` |
+| **Sample `create_policy` Tx** | `5068dfef01de7c5d8786bb07e4fded54bd98e04f5b37d89313110fc08b992ba1` |
+| **Sample Allowed `pay()` Tx (1.00 USDC)** | `72f46d5f068003b62df310cac369e897c7af52dc50f4f1b1d8511810407e736c` |
+
+---
+
+## How to Run (One Command)
+
+Prerequisites: Node.js 20+ (tested on v24.21.0). For building/testing the Rust contract: Rust (`wasm32v1-none`) and `stellar-cli` v30+.
+
+```bash
+# 1. Install dependencies
+npm install && npm --prefix agent install && npm --prefix web install
+
+# 2. Run the end-to-end demo (auto-seeds Stellar Testnet if .env is missing,
+#    starts the x402-style API server, runs 1 allowed payment + 1 blocked payment)
+npm run demo
+```
+
+To launch the **Web Dashboard**:
+
+```bash
+npm run web:dev
+# Open http://localhost:3000
+```
+
+To run **Soroban Contract Unit Tests**:
+
+```bash
+cd contracts/agent_allowance
+cargo test
+```
+
+---
+
+## Known Limitations & Honest Notes
+
+- **Local x402-style API**: The demo uses a self-contained Express server (`agent/src/server.ts`) implementing HTTP `402 Payment Required` challenges and on-chain Soroban RPC tx verification (`X-Payment-Tx`), rather than relying on an external x402 facilitator, so judges can run everything locally without external API keys.
+- **Testnet USDC SAC**: `scripts/seed.mjs` creates and funds a fresh Testnet `USDC` Stellar Asset Contract via Friendbot so seeding requires zero manual faucet steps. The contract itself works with any SEP-41 / SAC token address.
+- **Soroban Atomic Reverts**: When `pay()` rejects a transaction (e.g., `ExceedsPerTxCap`), Soroban atomically rolls back state and events for that invocation. The contract returns typed `AllowanceError` codes (`#1`–`#12`), and the agent/dashboard logs rejected attempts alongside committed `getEvents` history.
+- **Price Oracle Stretch**: Optional USD-denominated oracle checks (Reflector/Pyth) for non-USDC assets are not yet implemented.
+
+---
+
+## Roadmap
+
+1. **Reflector / Pyth Oracle Integration**: Allow policies to set USD-denominated caps for non-USDC Stellar assets (XLM, EURC, PYUSD).
+2. **Full `@x402/stellar` Facilitator Mode**: Support delegated Soroban auth-entry signing with fee sponsorship.
+3. **Multi-Agent Sub-Policies**: Per-endpoint or per-category budgets under a single owner vault.
