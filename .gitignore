@@ -1,0 +1,21 @@
+# Node / JS
+node_modules/
+.next/
+dist/
+build/
+
+# Rust / Soroban
+target/
+**/*.rs.bk
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.key
+.stellar/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
