@@ -1,0 +1,18 @@
+{
+  "name": "agent-allowance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "On-chain spending-policy layer for AI agents on Stellar Soroban",
+  "scripts": {
+    "seed": "node scripts/seed.mjs",
+    "demo": "node scripts/run-demo.mjs",
+    "agent:server": "npm --prefix agent run server",
+    "agent:demo": "npm --prefix agent run demo",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "dotenv": "^16.4.7"
+  }
+}
