@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # AgentAllowance
 
@@ -10,6 +10,7 @@ On-chain spending-policy layer that lets humans safely delegate a USDC budget to
 [![Protocol](https://img.shields.io/badge/Protocol-x402%20HTTP%20402-emerald)](agent/src/server.ts)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
+[**Launch Live App**](https://agent-allowance-two.vercel.app/) &nbsp;|&nbsp;
 [**30-Second Judge Guide**](#how-to-run-one-command) &nbsp;|&nbsp;
 [**Verify On-Chain Evidence**](#deployed-stellar-testnet-artifacts) &nbsp;|&nbsp;
 [**Testnet Manifest**](config/testnet.manifest.json) &nbsp;|&nbsp;
