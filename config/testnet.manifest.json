@@ -1,0 +1,54 @@
+﻿{
+  "name": "agent-allowance",
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "contracts": {
+    "agent_allowance": {
+      "id": "CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P"
+    },
+    "usdc_sac": {
+      "id": "CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM"
+    }
+  },
+  "accounts": {
+    "ownerPublicKey": "GCZXEZVXC6S7GSPOC7XT37NAATDSGZECCJUCBPRJK65QLKJBDLVY45PF",
+    "agentPublicKey": "GASOUMTICAF5D6CULBOGMJH3EMA7ZZ4J6PNUQOHZ66VX62UCVA43HNSU",
+    "payeePublicKey": "GB2JRD2ZNXNFC5IKNMI2QZQBDUB277NQDOYOH3HPZBPL2EEZ4DJBMVDL"
+  },
+  "verifiedTransactions": [
+    {
+      "label": "USDC SAC Deploy",
+      "hash": "cf4f890067b87c581811408a1477315b3a4b7020a93ae3a8c079cda69f4e8ef2",
+      "ledger": 6209666,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/cf4f890067b87c581811408a1477315b3a4b7020a93ae3a8c079cda69f4e8ef2"
+    },
+    {
+      "label": "Contract Deploy",
+      "hash": "89c7904f4e91f4814e541843294eec03e24d7570d2f7121a0c354e367afca86c",
+      "ledger": 6209668,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/89c7904f4e91f4814e541843294eec03e24d7570d2f7121a0c354e367afca86c"
+    },
+    {
+      "label": "create_policy",
+      "hash": "5068dfef01de7c5d8786bb07e4fded54bd98e04f5b37d89313110fc08b992ba1",
+      "ledger": 6209669,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/5068dfef01de7c5d8786bb07e4fded54bd98e04f5b37d89313110fc08b992ba1"
+    },
+    {
+      "label": "Allowed pay() (1.00 USDC)",
+      "hash": "72f46d5f068003b62df310cac369e897c7af52dc50f4f1b1d8511810407e736c",
+      "ledger": 6209720,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/72f46d5f068003b62df310cac369e897c7af52dc50f4f1b1d8511810407e736c"
+    },
+    {
+      "label": "Freighter Owner USDC Transfer (50.00 USDC)",
+      "hash": "bc604d169bf354561aa2cce2f76e34b1307e66a0a5a6d9a76d108d761facbf4b",
+      "ledger": 6431710,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/bc604d169bf354561aa2cce2f76e34b1307e66a0a5a6d9a76d108d761facbf4b"
+    }
+  ]
+}

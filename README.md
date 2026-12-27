@@ -1,18 +1,38 @@
-﻿# AgentAllowance
+﻿<div align="center">
 
-**On-chain spending-policy layer that lets humans safely delegate a USDC budget to AI agents on Stellar Soroban.**
+# AgentAllowance
 
-Built for **Stellar Hacks: Full Orbit** (DoraHacks).
+**Give your AI agent a budget, not your wallet.**  
+On-chain spending-policy layer that lets humans safely delegate a USDC budget to AI agents on **Stellar Soroban**.
+
+[![Stellar Testnet](https://img.shields.io/badge/Network-Stellar%20Testnet-blue)](https://stellar.expert/explorer/testnet/contract/CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P)
+[![Soroban SDK](https://img.shields.io/badge/Soroban%20SDK-v30.0.0-purple)](contracts/agent_allowance/src/lib.rs)
+[![Protocol](https://img.shields.io/badge/Protocol-x402%20HTTP%20402-emerald)](agent/src/server.ts)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+[**30-Second Judge Guide**](#how-to-run-one-command) &nbsp;|&nbsp;
+[**Verify On-Chain Evidence**](#deployed-stellar-testnet-artifacts) &nbsp;|&nbsp;
+[**Testnet Manifest**](config/testnet.manifest.json) &nbsp;|&nbsp;
+[**Screenshots**](#web-app-lighthouse-scores--screenshots)
+
+</div>
+
+> **Public Stellar Testnet deployment · Unaudited · Test assets only.** Read [Known Limitations & Honest Notes](#known-limitations--honest-notes) before relying on any claim below.
 
 ---
 
-## What It Does & Who It Is For
+## AgentAllowance in 30 Seconds
 
-AI agents increasingly need to pay for APIs, data feeds, and compute (e.g., via HTTP `402 Payment Required` / x402). Giving an agent direct access to a hot wallet exposes the user's entire balance to prompt injection, runaway loops, or buggy code.
+AI agents increasingly need to pay for APIs, data feeds, and compute (e.g., via HTTP `402 Payment Required` / x402). Giving an agent direct access to a hot wallet exposes your entire balance to prompt injection, runaway loops, or buggy code.
 
-**AgentAllowance** solves this with a Soroban smart contract (`agent_allowance`) that enforces hard on-chain guardrails:
-- **For Humans / Treasury Owners**: Deposit Testnet USDC into a policy-scoped contract balance, set a **per-tx cap**, **daily cap** (with automatic UTC 24h reset), **expiry timestamp**, and **payee allowlist**, and click **Revoke** at any time to immediately freeze the agent and refund remaining USDC.
-- **For AI Agent Builders**: Give your agent its own keypair that can only call `pay(agent, payee, amount)` within the owner's on-chain policyâ€”no full wallet custody required.
+**AgentAllowance** enforces hard spending guardrails inside a **Soroban smart contract** (`agent_allowance`)—never in client prompts alone:
+
+| Without AgentAllowance | With AgentAllowance |
+| :--- | :--- |
+| Agent holds your hot wallet keypair (`S...`) | Agent has its own keypair that can **only** call `pay()` |
+| One prompt injection or bug can drain 100% of funds | **Per-tx cap** & **daily cap** (UTC 24h auto-reset) enforced on-chain |
+| Agent can send funds to any arbitrary address | **Payee allowlist** blocks unapproved destinations atomically |
+| Must manually sweep funds to stop an agent | **One-click `revoke()`** freezes the agent and refunds remaining USDC |
 
 ---
 
@@ -35,16 +55,18 @@ flowchart LR
 
 ## Deployed Stellar Testnet Artifacts
 
-| Artifact | Value |
-| :--- | :--- |
-| **`agent_allowance` Contract ID** | `CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P` |
-| **Testnet USDC SAC ID** | `CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM` |
-| **USDC SAC Deploy Tx** | `cf4f890067b87c581811408a1477315b3a4b7020a93ae3a8c079cda69f4e8ef2` |
-| **WASM Upload Tx** | `5c134291f99b09081524b386d6dd575d5bf1c0129b4da98556d58d0923843184` |
-| **Contract Deploy Tx** | `89c7904f4e91f4814e541843294eec03e24d7570d2f7121a0c354e367afca86c` |
-| **Sample `create_policy` Tx** | `5068dfef01de7c5d8786bb07e4fded54bd98e04f5b37d89313110fc08b992ba1` |
-| **Sample Allowed `pay()` Tx (1.00 USDC)** | `72f46d5f068003b62df310cac369e897c7af52dc50f4f1b1d8511810407e736c` |
-| **Freighter Owner Funding Tx (50.00 USDC)** | `bc604d169bf354561aa2cce2f76e34b1307e66a0a5a6d9a76d108d761facbf4b` |
+Machine-readable manifest: [`config/testnet.manifest.json`](config/testnet.manifest.json)
+
+| Artifact | ID / Hash | Explorer |
+| :--- | :--- | :--- |
+| **`agent_allowance` Contract** | `CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P` | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P) |
+| **Testnet USDC SAC** | `CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM` | [Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM) |
+| **USDC SAC Deploy Tx** | `cf4f890067b87c581811408a1477315b3a4b7020a93ae3a8c079cda69f4e8ef2` | [Ledger 6209666](https://stellar.expert/explorer/testnet/tx/cf4f890067b87c581811408a1477315b3a4b7020a93ae3a8c079cda69f4e8ef2) |
+| **WASM Upload Tx** | `5c134291f99b09081524b386d6dd575d5bf1c0129b4da98556d58d0923843184` | [Stellar Expert](https://stellar.expert/explorer/testnet/tx/5c134291f99b09081524b386d6dd575d5bf1c0129b4da98556d58d0923843184) |
+| **Contract Deploy Tx** | `89c7904f4e91f4814e541843294eec03e24d7570d2f7121a0c354e367afca86c` | [Ledger 6209668](https://stellar.expert/explorer/testnet/tx/89c7904f4e91f4814e541843294eec03e24d7570d2f7121a0c354e367afca86c) |
+| **Sample `create_policy` Tx** | `5068dfef01de7c5d8786bb07e4fded54bd98e04f5b37d89313110fc08b992ba1` | [Ledger 6209669](https://stellar.expert/explorer/testnet/tx/5068dfef01de7c5d8786bb07e4fded54bd98e04f5b37d89313110fc08b992ba1) |
+| **Allowed `pay()` Tx (1.00 USDC)** | `72f46d5f068003b62df310cac369e897c7af52dc50f4f1b1d8511810407e736c` | [Ledger 6209720](https://stellar.expert/explorer/testnet/tx/72f46d5f068003b62df310cac369e897c7af52dc50f4f1b1d8511810407e736c) |
+| **Owner USDC Transfer (50.00 USDC)** | `bc604d169bf354561aa2cce2f76e34b1307e66a0a5a6d9a76d108d761facbf4b` | [Ledger 6431710](https://stellar.expert/explorer/testnet/tx/bc604d169bf354561aa2cce2f76e34b1307e66a0a5a6d9a76d108d761facbf4b) |
 
 ---
 
@@ -108,7 +130,7 @@ cargo test
 
 - **Local x402-style API**: The demo uses a self-contained Express server (`agent/src/server.ts`) implementing HTTP `402 Payment Required` challenges and on-chain Soroban RPC tx verification (`X-Payment-Tx`), rather than relying on an external x402 facilitator, so judges can run everything locally without external API keys.
 - **Testnet USDC SAC**: `scripts/seed.mjs` creates and funds a fresh Testnet `USDC` Stellar Asset Contract via Friendbot so seeding requires zero manual faucet steps. The contract itself works with any SEP-41 / SAC token address.
-- **Soroban Atomic Reverts**: When `pay()` rejects a transaction (e.g., `ExceedsPerTxCap`), Soroban atomically rolls back state and events for that invocation. The contract returns typed `AllowanceError` codes (`#1`â€“`#12`), and the agent/dashboard logs rejected attempts alongside committed `getEvents` history.
+- **Soroban Atomic Reverts**: When `pay()` rejects a transaction (e.g., `ExceedsPerTxCap`), Soroban atomically rolls back state and events for that invocation. The contract returns typed `AllowanceError` codes (`#1`–`#12`), and the agent/dashboard logs rejected attempts alongside committed `getEvents` history.
 - **Price Oracle Stretch**: Optional USD-denominated oracle checks (Reflector/Pyth) for non-USDC assets are not yet implemented.
 - **Demo Mode & Mainnet Toggle**: The web app includes a **Demo Mode** toggle that displays clearly labeled recorded Testnet data when toggled on, and a **Mainnet** selector in Settings (the contract is currently deployed on Stellar Testnet only).
 
@@ -153,6 +175,3 @@ Measured against the production Next.js build (`npm --prefix web run start`) usi
 
 #### Settings (`/settings`)
 ![Settings Page](docs/screenshots/settings.png)
-
-
-

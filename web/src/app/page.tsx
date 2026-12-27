@@ -322,7 +322,7 @@ export default function LandingPage() {
               Simulator
             </Link>
             <a
-              href="https://github.com/stellar/soroban-examples"
+              href="https://github.com/DiveshChauhan123/Agent-allowance"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 hover:text-foreground"
@@ -336,4 +336,5 @@ export default function LandingPage() {
     </div>
   );
 }
+
 

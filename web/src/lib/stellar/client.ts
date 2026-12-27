@@ -32,8 +32,8 @@ export const RPC_URL =
   process.env.NEXT_PUBLIC_STELLAR_RPC_URL || "https://soroban-testnet.stellar.org";
 export const NETWORK_PASSPHRASE =
   process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE || Networks.TESTNET;
-export const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID || "";
-export const USDC_TOKEN_ID = process.env.NEXT_PUBLIC_USDC_TOKEN_ID || "";
+export const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID || "CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P";
+export const USDC_TOKEN_ID = process.env.NEXT_PUBLIC_USDC_TOKEN_ID || "CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM";
 
 export function isMetaMaskAvailable(): boolean {
   return typeof window !== "undefined" && Boolean(window.ethereum);
@@ -235,4 +235,5 @@ export async function submitRevoke(params: {
   const op = contract.call("revoke", new Address(params.agent).toScVal());
   return signAndSendWithFreighter(params.owner, op);
 }
+
 

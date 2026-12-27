@@ -13,8 +13,8 @@ const RPC_URL =
   process.env.NEXT_PUBLIC_STELLAR_RPC_URL || "https://soroban-testnet.stellar.org";
 const NETWORK_PASSPHRASE =
   process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE || Networks.TESTNET;
-const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID || "";
-const USDC_TOKEN_ID = process.env.NEXT_PUBLIC_USDC_TOKEN_ID || "";
+const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID || "CAVJIX55RHDJ7FBYZLE6XVZ3YHXFAHAKZWQJFKDIWGNPI5EUG4EMC42P";
+const USDC_TOKEN_ID = process.env.NEXT_PUBLIC_USDC_TOKEN_ID || "CBHDFXTIJ73GGNMNXUHMTSVB4V6VRQG7LQEHBMAOCUNZ2P3FCWDWFRRM";
 const API_PORT = process.env.API_PORT || "4020";
 
 function serializeBigInt(obj: unknown): unknown {
@@ -194,3 +194,4 @@ export async function GET(req: NextRequest) {
     rejections,
   });
 }
+
