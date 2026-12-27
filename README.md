@@ -61,6 +61,19 @@ npm install && npm --prefix agent install && npm --prefix web install
 npm run demo
 ```
 
+### Beginner Guide: How to Make Real Stellar Testnet Transactions
+
+#### Option 1 — Fastest (No Browser Wallet Needed, 30 Seconds)
+1. **Run the CLI demo first:** `npm run demo` automatically creates `.env` and `web/.env.local`, funds fresh Stellar Testnet accounts via Friendbot, deploys/seeds the contracts, and executes real `create_policy` + `pay()` transactions on Stellar Testnet.
+2. **Start the Web App:** Run `npm run web:dev` and open `http://localhost:3000/simulator`.
+3. Ensure **Demo Mode** in the top bar is **OFF**, then click **Run Valid Payment** (1.00 USDC), **Run Over-Limit Payment**, or **Run Non-Allowlisted Payee**. Each click runs against `soroban-testnet.stellar.org` and returns a live **Stellar Expert** link for real on-chain transactions.
+
+#### Option 2 — Sign Owner Transactions with Freighter Wallet
+1. Install the **Freighter** browser extension and switch it to **Testnet** (**Settings → Network → Testnet**).
+2. In Freighter, choose **Import Wallet (Secret Key)** and paste `OWNER_SECRET_KEY` from your generated `web/.env.local` (that account is already funded with Testnet XLM and Testnet USDC).
+3. Open `http://localhost:3000`, click **Connect Wallet → Freighter (Stellar)**, and approve.
+4. Use **Agents** (`/agents`) or **Policy Builder** (`/policy/new` / `/policy/[id]`) to sign real `create_policy`, `update_policy`, and `revoke` transactions on Testnet.
+
 To launch the **Web Dashboard**:
 
 ```bash
@@ -140,5 +153,6 @@ Measured against the production Next.js build (`npm --prefix web run start`) usi
 
 #### Settings (`/settings`)
 ![Settings Page](docs/screenshots/settings.png)
+
 
 
