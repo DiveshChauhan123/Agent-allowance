@@ -21,11 +21,30 @@ On-chain spending-policy layer that lets humans safely delegate a USDC budget to
 
 ---
 
+## The Problem
+
+Autonomous AI agents increasingly need to pay for APIs, market feeds, and compute on demand (e.g., via HTTP `402 Payment Required` / x402). Today, builders face an unsafe binary choice:
+- **Give the agent a hot wallet keypair (`S...`):** A single prompt injection, hallucinated loop, or malicious API response can drain the entire wallet.
+- **Keep a human in the loop for every request:** Breaks autonomous workflows and real-time machine-to-machine payments.
+
+Off-chain prompt instructions ("never spend more than $5") are **not** security—the blockchain will still execute whatever the agent signs.
+
+## How AgentAllowance Solves It
+
+**AgentAllowance** separates **custody** (your wallet) from **execution** (the agent's keypair) using a **Soroban smart contract** (`agent_allowance`) that enforces hard spending rules on-chain:
+- **Policy-Scoped Vault:** You deposit USDC into the contract for a specific agent address, with a **per-tx cap**, **daily cap** (auto-resets every 24h UTC), **expiry timestamp**, and **payee allowlist**.
+- **Isolated Agent Keypair:** The agent only signs `pay(agent, payee, amount)`—it cannot withdraw, change rules, or touch funds outside its policy.
+- **Atomic On-Chain Guardrails:** Any out-of-policy call reverts atomically with a typed `AllowanceError` (`#1`–`#12`) before any token transfer occurs.
+- **Instant Kill Switch:** Calling `revoke()` freezes the agent immediately and refunds all remaining USDC back to your wallet in the same transaction.
+
+## Why Stellar?
+
+- **Sub-Cent Fees for Micro-Payments:** Autonomous x402 API calls are often \$0.10–\$2.00; Stellar's fraction-of-a-cent fees make frequent agent payments economical where high-gas L1s would cost more than the API call itself.
+- **~5-Second Finality:** Agents receive `HTTP 402`, settle on-chain, and retry with `X-Payment-Tx` in seconds without waiting for long block confirmations.
+- **Native USDC via SAC (SEP-41):** Stellar Asset Contracts give deterministic, USD-denominated budgets without wrapped-token bridge risk.
+- **Soroban Atomic Reverts & Typed Errors:** Failed policy checks roll back state cleanly and surface exact `AllowanceError` codes (`ExceedsPerTxCap`, `PayeeNotAllowed`, `PolicyRevoked`) to both the agent and dashboard.
+
 ## AgentAllowance in 30 Seconds
-
-AI agents increasingly need to pay for APIs, data feeds, and compute (e.g., via HTTP `402 Payment Required` / x402). Giving an agent direct access to a hot wallet exposes your entire balance to prompt injection, runaway loops, or buggy code.
-
-**AgentAllowance** enforces hard spending guardrails inside a **Soroban smart contract** (`agent_allowance`)—never in client prompts alone:
 
 | Without AgentAllowance | With AgentAllowance |
 | :--- | :--- |
@@ -175,3 +194,4 @@ Measured against the production Next.js build (`npm --prefix web run start`) usi
 
 #### Settings (`/settings`)
 ![Settings Page](docs/screenshots/settings.png)
+
