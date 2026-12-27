@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+    <linearGradient id="border" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+    <linearGradient id="shield" x1="32" y1="24" x2="96" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#A855F7" />
+    </linearGradient>
+    <linearGradient id="bolt" x1="50" y1="38" x2="78" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bg)" stroke="url(#border)" stroke-width="5" />
+  <path d="M64 22L98 36V62C98 84 83.2 101.6 64 107C44.8 101.6 30 84 30 62V36L64 22Z" fill="url(#shield)" fill-opacity="0.2" stroke="url(#shield)" stroke-width="5" stroke-linejoin="round" />
+  <path d="M69 38L47 67H63L59 90L81 61H65L69 38Z" fill="url(#bolt)" />
+  <circle cx="98" cy="28" r="9" fill="#10B981" stroke="#0F172A" stroke-width="3.5" />
+</svg>

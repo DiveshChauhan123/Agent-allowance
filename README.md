@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" alt="AgentAllowance Logo" width="88" height="88" />
+
 # AgentAllowance
 
 **Give your AI agent a budget, not your wallet.**  
@@ -18,7 +20,7 @@ On-chain spending-policy layer that lets humans safely delegate a USDC budget to
 
 </div>
 
-> **Public Stellar Testnet deployment · Unaudited · Test assets only.** Read [Known Limitations & Honest Notes](#known-limitations--honest-notes) before relying on any claim below.
+> **Public Stellar Testnet deployment Â· Unaudited Â· Test assets only.** Read [Known Limitations & Honest Notes](#known-limitations--honest-notes) before relying on any claim below.
 
 ---
 
@@ -28,19 +30,19 @@ Autonomous AI agents increasingly need to pay for APIs, market feeds, and comput
 - **Give the agent a hot wallet keypair (`S...`):** A single prompt injection, hallucinated loop, or malicious API response can drain the entire wallet.
 - **Keep a human in the loop for every request:** Breaks autonomous workflows and real-time machine-to-machine payments.
 
-Off-chain prompt instructions ("never spend more than $5") are **not** security—the blockchain will still execute whatever the agent signs.
+Off-chain prompt instructions ("never spend more than $5") are **not** securityâ€”the blockchain will still execute whatever the agent signs.
 
 ## How AgentAllowance Solves It
 
 **AgentAllowance** separates **custody** (your wallet) from **execution** (the agent's keypair) using a **Soroban smart contract** (`agent_allowance`) that enforces hard spending rules on-chain:
 - **Policy-Scoped Vault:** You deposit USDC into the contract for a specific agent address, with a **per-tx cap**, **daily cap** (auto-resets every 24h UTC), **expiry timestamp**, and **payee allowlist**.
-- **Isolated Agent Keypair:** The agent only signs `pay(agent, payee, amount)`—it cannot withdraw, change rules, or touch funds outside its policy.
-- **Atomic On-Chain Guardrails:** Any out-of-policy call reverts atomically with a typed `AllowanceError` (`#1`–`#12`) before any token transfer occurs.
+- **Isolated Agent Keypair:** The agent only signs `pay(agent, payee, amount)`â€”it cannot withdraw, change rules, or touch funds outside its policy.
+- **Atomic On-Chain Guardrails:** Any out-of-policy call reverts atomically with a typed `AllowanceError` (`#1`â€“`#12`) before any token transfer occurs.
 - **Instant Kill Switch:** Calling `revoke()` freezes the agent immediately and refunds all remaining USDC back to your wallet in the same transaction.
 
 ## Why Stellar?
 
-- **Sub-Cent Fees for Micro-Payments:** Autonomous x402 API calls are often \$0.10–\$2.00; Stellar's fraction-of-a-cent fees make frequent agent payments economical where high-gas L1s would cost more than the API call itself.
+- **Sub-Cent Fees for Micro-Payments:** Autonomous x402 API calls are often \$0.10â€“\$2.00; Stellar's fraction-of-a-cent fees make frequent agent payments economical where high-gas L1s would cost more than the API call itself.
 - **~5-Second Finality:** Agents receive `HTTP 402`, settle on-chain, and retry with `X-Payment-Tx` in seconds without waiting for long block confirmations.
 - **Native USDC via SAC (SEP-41):** Stellar Asset Contracts give deterministic, USD-denominated budgets without wrapped-token bridge risk.
 - **Soroban Atomic Reverts & Typed Errors:** Failed policy checks roll back state cleanly and surface exact `AllowanceError` codes (`ExceedsPerTxCap`, `PayeeNotAllowed`, `PolicyRevoked`) to both the agent and dashboard.
@@ -105,15 +107,15 @@ npm run demo
 
 ### Beginner Guide: How to Make Real Stellar Testnet Transactions
 
-#### Option 1 — Fastest (No Browser Wallet Needed, 30 Seconds)
+#### Option 1 â€” Fastest (No Browser Wallet Needed, 30 Seconds)
 1. **Run the CLI demo first:** `npm run demo` automatically creates `.env` and `web/.env.local`, funds fresh Stellar Testnet accounts via Friendbot, deploys/seeds the contracts, and executes real `create_policy` + `pay()` transactions on Stellar Testnet.
 2. **Start the Web App:** Run `npm run web:dev` and open `http://localhost:3000/simulator`.
 3. Ensure **Demo Mode** in the top bar is **OFF**, then click **Run Valid Payment** (1.00 USDC), **Run Over-Limit Payment**, or **Run Non-Allowlisted Payee**. Each click runs against `soroban-testnet.stellar.org` and returns a live **Stellar Expert** link for real on-chain transactions.
 
-#### Option 2 — Sign Owner Transactions with Freighter Wallet
-1. Install the **Freighter** browser extension and switch it to **Testnet** (**Settings → Network → Testnet**).
+#### Option 2 â€” Sign Owner Transactions with Freighter Wallet
+1. Install the **Freighter** browser extension and switch it to **Testnet** (**Settings â†’ Network â†’ Testnet**).
 2. In Freighter, choose **Import Wallet (Secret Key)** and paste `OWNER_SECRET_KEY` from your generated `web/.env.local` (that account is already funded with Testnet XLM and Testnet USDC).
-3. Open `http://localhost:3000`, click **Connect Wallet → Freighter (Stellar)**, and approve.
+3. Open `http://localhost:3000`, click **Connect Wallet â†’ Freighter (Stellar)**, and approve.
 4. Use **Agents** (`/agents`) or **Policy Builder** (`/policy/new` / `/policy/[id]`) to sign real `create_policy`, `update_policy`, and `revoke` transactions on Testnet.
 
 To launch the **Web Dashboard**:
@@ -150,7 +152,7 @@ cargo test
 
 - **Local x402-style API**: The demo uses a self-contained Express server (`agent/src/server.ts`) implementing HTTP `402 Payment Required` challenges and on-chain Soroban RPC tx verification (`X-Payment-Tx`), rather than relying on an external x402 facilitator, so judges can run everything locally without external API keys.
 - **Testnet USDC SAC**: `scripts/seed.mjs` creates and funds a fresh Testnet `USDC` Stellar Asset Contract via Friendbot so seeding requires zero manual faucet steps. The contract itself works with any SEP-41 / SAC token address.
-- **Soroban Atomic Reverts**: When `pay()` rejects a transaction (e.g., `ExceedsPerTxCap`), Soroban atomically rolls back state and events for that invocation. The contract returns typed `AllowanceError` codes (`#1`–`#12`), and the agent/dashboard logs rejected attempts alongside committed `getEvents` history.
+- **Soroban Atomic Reverts**: When `pay()` rejects a transaction (e.g., `ExceedsPerTxCap`), Soroban atomically rolls back state and events for that invocation. The contract returns typed `AllowanceError` codes (`#1`â€“`#12`), and the agent/dashboard logs rejected attempts alongside committed `getEvents` history.
 - **Price Oracle Stretch**: Optional USD-denominated oracle checks (Reflector/Pyth) for non-USDC assets are not yet implemented.
 - **Demo Mode & Mainnet Toggle**: The web app includes a **Demo Mode** toggle that displays clearly labeled recorded Testnet data when toggled on, and a **Mainnet** selector in Settings (the contract is currently deployed on Stellar Testnet only).
 
