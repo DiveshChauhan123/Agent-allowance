@@ -44,7 +44,7 @@ impl AgentAllowanceContract {
 
         if initial_deposit > 0 {
             let token_client = token::Client::new(&env, &token);
-            token_client.transfer(&owner, &env.current_contract_address(), &initial_deposit);
+            token_client.transfer(&owner, env.current_contract_address(), &initial_deposit);
         }
 
         let current_day = env.ledger().timestamp() / SECONDS_PER_DAY;
@@ -102,7 +102,7 @@ impl AgentAllowanceContract {
         }
 
         let token_client = token::Client::new(&env, &policy.token);
-        token_client.transfer(&policy.owner, &env.current_contract_address(), &amount);
+        token_client.transfer(&policy.owner, env.current_contract_address(), &amount);
 
         policy.balance = policy
             .balance
