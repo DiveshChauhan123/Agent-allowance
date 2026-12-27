@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import {
   Address,
   Contract,
@@ -14,6 +14,7 @@ const RPC_URL =
 const NETWORK_PASSPHRASE =
   process.env.NEXT_PUBLIC_STELLAR_NETWORK_PASSPHRASE || Networks.TESTNET;
 const CONTRACT_ID = process.env.NEXT_PUBLIC_CONTRACT_ID || "";
+const USDC_TOKEN_ID = process.env.NEXT_PUBLIC_USDC_TOKEN_ID || "";
 const API_PORT = process.env.API_PORT || "4020";
 
 function serializeBigInt(obj: unknown): unknown {
@@ -29,6 +30,33 @@ function serializeBigInt(obj: unknown): unknown {
   return obj;
 }
 
+async function simulateRead(
+  server: rpc.Server,
+  sourceAccount: Awaited<ReturnType<rpc.Server["getAccount"]>>,
+  contractId: string,
+  method: string,
+  args: ReturnType<Address["toScVal"]>[]
+): Promise<unknown | null> {
+  try {
+    const contract = new Contract(contractId);
+    const tx = new TransactionBuilder(sourceAccount, {
+      fee: "100",
+      networkPassphrase: NETWORK_PASSPHRASE,
+    })
+      .addOperation(contract.call(method, ...args))
+      .setTimeout(30)
+      .build();
+
+    const sim = await server.simulateTransaction(tx);
+    if (rpc.Api.isSimulationSuccess(sim) && sim.result?.retval) {
+      return serializeBigInt(scValToNative(sim.result.retval));
+    }
+  } catch {
+    // ignore missing policy / balance
+  }
+  return null;
+}
+
 export async function GET(req: NextRequest) {
   if (!CONTRACT_ID) {
     return NextResponse.json(
@@ -37,45 +65,63 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const agentAddress =
+  const singleAgent =
     req.nextUrl.searchParams.get("agent") ||
     process.env.NEXT_PUBLIC_AGENT_PUBLIC_KEY ||
     "";
+  const agentsParam = req.nextUrl.searchParams.get("agents");
+  const ownerAddress =
+    req.nextUrl.searchParams.get("owner") ||
+    process.env.OWNER_PUBLIC_KEY ||
+    "";
+
+  const agentList = agentsParam
+    ? agentsParam.split(",").map((s) => s.trim()).filter(Boolean)
+    : singleAgent
+    ? [singleAgent]
+    : [];
 
   const server = new rpc.Server(RPC_URL);
 
-  // 1. Read current on-chain policy via simulation
-  let policy: unknown = null;
-  if (agentAddress) {
-    try {
-      const dummyKey = Keypair.random();
-      const dummyAccount = await server.getAccount(
-        process.env.NEXT_PUBLIC_AGENT_PUBLIC_KEY || dummyKey.publicKey()
-      ).catch(() => null);
+  let sourceAccount: Awaited<ReturnType<rpc.Server["getAccount"]>> | null = null;
+  const fallbackKey =
+    process.env.NEXT_PUBLIC_AGENT_PUBLIC_KEY || Keypair.random().publicKey();
+  try {
+    sourceAccount = await server.getAccount(fallbackKey);
+  } catch {
+    sourceAccount = null;
+  }
 
-      if (dummyAccount) {
-        const contract = new Contract(CONTRACT_ID);
-        const tx = new TransactionBuilder(dummyAccount, {
-          fee: "100",
-          networkPassphrase: NETWORK_PASSPHRASE,
-        })
-          .addOperation(
-            contract.call("get_policy", new Address(agentAddress).toScVal())
-          )
-          .setTimeout(30)
-          .build();
+  const policies: Record<string, unknown> = {};
+  if (sourceAccount) {
+    await Promise.all(
+      agentList.map(async (addr) => {
+        const res = await simulateRead(
+          server,
+          sourceAccount!,
+          CONTRACT_ID,
+          "get_policy",
+          [new Address(addr).toScVal()]
+        );
+        if (res) policies[addr] = res;
+      })
+    );
+  }
 
-        const sim = await server.simulateTransaction(tx);
-        if (rpc.Api.isSimulationSuccess(sim) && sim.result?.retval) {
-          policy = serializeBigInt(scValToNative(sim.result.retval));
-        }
-      }
-    } catch {
-      // Policy may not exist yet
+  let walletUsdcBalance: string | null = null;
+  if (sourceAccount && ownerAddress && USDC_TOKEN_ID) {
+    const bal = await simulateRead(
+      server,
+      sourceAccount,
+      USDC_TOKEN_ID,
+      "balance",
+      [new Address(ownerAddress).toScVal()]
+    );
+    if (bal !== null && bal !== undefined) {
+      walletUsdcBalance = String(bal);
     }
   }
 
-  // 2. Fetch recent contract events from Soroban RPC
   let events: Array<Record<string, unknown>> = [];
   try {
     const latest = await server.getLatestLedger();
@@ -83,7 +129,7 @@ export async function GET(req: NextRequest) {
     const resp = await server.getEvents({
       startLedger,
       filters: [{ type: "contract", contractIds: [CONTRACT_ID] }],
-      limit: 30,
+      limit: 50,
     });
 
     events = (resp.events || [])
@@ -95,11 +141,15 @@ export async function GET(req: NextRequest) {
             return t.toXDR("base64");
           }
         });
-        let data: unknown = null;
+        let data: Record<string, unknown> | null = null;
         try {
-          data = serializeBigInt(scValToNative(ev.value));
+          const parsed = serializeBigInt(scValToNative(ev.value));
+          data =
+            parsed && typeof parsed === "object"
+              ? (parsed as Record<string, unknown>)
+              : { value: parsed };
         } catch {
-          data = ev.value.toXDR("base64");
+          data = { raw: ev.value.toXDR("base64") };
         }
         return {
           id: ev.id,
@@ -117,7 +167,6 @@ export async function GET(req: NextRequest) {
     // RPC getEvents may fail if ledger window is empty
   }
 
-  // 3. Fetch local x402 rejection log if agent server is running
   let rejections: Array<Record<string, unknown>> = [];
   try {
     const rejRes = await fetch(`http://localhost:${API_PORT}/api/rejections`, {
@@ -138,7 +187,9 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     contractId: CONTRACT_ID,
-    policy,
+    policy: singleAgent ? policies[singleAgent] ?? null : null,
+    policies,
+    walletUsdcBalance,
     events,
     rejections,
   });

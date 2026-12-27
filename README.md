@@ -1,4 +1,4 @@
-# AgentAllowance
+﻿# AgentAllowance
 
 **On-chain spending-policy layer that lets humans safely delegate a USDC budget to AI agents on Stellar Soroban.**
 
@@ -12,7 +12,7 @@ AI agents increasingly need to pay for APIs, data feeds, and compute (e.g., via 
 
 **AgentAllowance** solves this with a Soroban smart contract (`agent_allowance`) that enforces hard on-chain guardrails:
 - **For Humans / Treasury Owners**: Deposit Testnet USDC into a policy-scoped contract balance, set a **per-tx cap**, **daily cap** (with automatic UTC 24h reset), **expiry timestamp**, and **payee allowlist**, and click **Revoke** at any time to immediately freeze the agent and refund remaining USDC.
-- **For AI Agent Builders**: Give your agent its own keypair that can only call `pay(agent, payee, amount)` within the owner's on-chain policy—no full wallet custody required.
+- **For AI Agent Builders**: Give your agent its own keypair that can only call `pay(agent, payee, amount)` within the owner's on-chain policyâ€”no full wallet custody required.
 
 ---
 
@@ -44,6 +44,7 @@ flowchart LR
 | **Contract Deploy Tx** | `89c7904f4e91f4814e541843294eec03e24d7570d2f7121a0c354e367afca86c` |
 | **Sample `create_policy` Tx** | `5068dfef01de7c5d8786bb07e4fded54bd98e04f5b37d89313110fc08b992ba1` |
 | **Sample Allowed `pay()` Tx (1.00 USDC)** | `72f46d5f068003b62df310cac369e897c7af52dc50f4f1b1d8511810407e736c` |
+| **Freighter Owner Funding Tx (50.00 USDC)** | `bc604d169bf354561aa2cce2f76e34b1307e66a0a5a6d9a76d108d761facbf4b` |
 
 ---
 
@@ -74,14 +75,29 @@ cd contracts/agent_allowance
 cargo test
 ```
 
+### Environment Variables (No Secrets)
+
+`npm run demo` (via `scripts/seed.mjs`) automatically generates `.env` and `web/.env.local` with fresh Testnet accounts if they do not exist. See [`.env.example`](.env.example) for all variables:
+
+| Variable | Description |
+| :--- | :--- |
+| `STELLAR_NETWORK` | `testnet` |
+| `STELLAR_RPC_URL` | `https://soroban-testnet.stellar.org` |
+| `STELLAR_HORIZON_URL` | `https://horizon-testnet.stellar.org` |
+| `STELLAR_NETWORK_PASSPHRASE` | `"Test SDF Network ; September 2015"` |
+| `AGENT_ALLOWANCE_CONTRACT_ID` / `NEXT_PUBLIC_CONTRACT_ID` | Deployed Soroban `agent_allowance` contract ID |
+| `USDC_TOKEN_CONTRACT_ID` / `NEXT_PUBLIC_USDC_TOKEN_ID` | Testnet USDC SAC contract ID |
+| `API_PORT` | Local x402 Express API port (default `4020`) |
+
 ---
 
 ## Known Limitations & Honest Notes
 
 - **Local x402-style API**: The demo uses a self-contained Express server (`agent/src/server.ts`) implementing HTTP `402 Payment Required` challenges and on-chain Soroban RPC tx verification (`X-Payment-Tx`), rather than relying on an external x402 facilitator, so judges can run everything locally without external API keys.
 - **Testnet USDC SAC**: `scripts/seed.mjs` creates and funds a fresh Testnet `USDC` Stellar Asset Contract via Friendbot so seeding requires zero manual faucet steps. The contract itself works with any SEP-41 / SAC token address.
-- **Soroban Atomic Reverts**: When `pay()` rejects a transaction (e.g., `ExceedsPerTxCap`), Soroban atomically rolls back state and events for that invocation. The contract returns typed `AllowanceError` codes (`#1`–`#12`), and the agent/dashboard logs rejected attempts alongside committed `getEvents` history.
+- **Soroban Atomic Reverts**: When `pay()` rejects a transaction (e.g., `ExceedsPerTxCap`), Soroban atomically rolls back state and events for that invocation. The contract returns typed `AllowanceError` codes (`#1`â€“`#12`), and the agent/dashboard logs rejected attempts alongside committed `getEvents` history.
 - **Price Oracle Stretch**: Optional USD-denominated oracle checks (Reflector/Pyth) for non-USDC assets are not yet implemented.
+- **Demo Mode & Mainnet Toggle**: The web app includes a **Demo Mode** toggle that displays clearly labeled recorded Testnet data when toggled on, and a **Mainnet** selector in Settings (the contract is currently deployed on Stellar Testnet only).
 
 ---
 
@@ -90,3 +106,39 @@ cargo test
 1. **Reflector / Pyth Oracle Integration**: Allow policies to set USD-denominated caps for non-USDC Stellar assets (XLM, EURC, PYUSD).
 2. **Full `@x402/stellar` Facilitator Mode**: Support delegated Soroban auth-entry signing with fee sponsorship.
 3. **Multi-Agent Sub-Policies**: Per-endpoint or per-category budgets under a single owner vault.
+
+---
+
+## Web App Lighthouse Scores & Screenshots
+
+Measured against the production Next.js build (`npm --prefix web run start`) using headless Chrome Lighthouse:
+
+| Route | Performance | Accessibility | Best Practices | SEO |
+| :--- | :---: | :---: | :---: | :---: |
+| `/` (Landing) | 74 | 96 | 96 | 100 |
+| `/dashboard` (Overview) | 74 | 94 | 96 | 100 |
+
+### Page Screenshots
+
+#### Landing (`/`)
+![Landing Page](docs/screenshots/landing.png)
+
+#### Dashboard Overview (`/dashboard`)
+![Dashboard Overview](docs/screenshots/dashboard.png)
+
+#### Delegated Agents (`/agents`)
+![Agents Page](docs/screenshots/agents.png)
+
+#### Policy Builder (`/policy/new` & `/policy/[id]`)
+![Policy Builder](docs/screenshots/policy-builder.png)
+
+#### Activity Feed (`/activity`)
+![Activity Feed](docs/screenshots/activity.png)
+
+#### Demo Simulator (`/simulator`)
+![Demo Simulator](docs/screenshots/simulator.png)
+
+#### Settings (`/settings`)
+![Settings Page](docs/screenshots/settings.png)
+
+
